@@ -1,0 +1,580 @@
+/* ---------- Shared widget look: white pages, chamfered teal HUD buttons, big enough for a hand cursor ----------
+   --sea  = the teal accent (deep enough to read on the dim white)
+   --glow = the bright teal used for glows (they pop on the dim background)
+   --ink  = text
+   --amber = alarms */
+
+/* The page is a white "room": a soft light from above, a faint wall grid, corner brackets,
+   a grid floor running off into the distance (::before) and a slow scan line (::after). */
+.widget { --sea: 12,150,128; --glow: 40,226,190; --ink: 12,38,42; --amber: 214,138,0; --bracket: rgba(var(--sea),.75);
+          --face: #eaf0f0;   /* button faces, cards and the dial: a dim white, so the glow shows */
+          position: relative; height: 100%; box-sizing: border-box; padding: 44px 56px 56px; overflow: hidden;
+          display: flex; flex-direction: column;
+          color: rgb(var(--ink)); font-family: Orbitron, system-ui, sans-serif; letter-spacing: 2px; user-select: none;
+          background:
+              /* corner brackets: top-left and bottom-right */
+              linear-gradient(var(--bracket), var(--bracket)) 18px 18px / 46px 2px no-repeat,
+              linear-gradient(var(--bracket), var(--bracket)) 18px 18px / 2px 46px no-repeat,
+              linear-gradient(var(--bracket), var(--bracket)) right 18px bottom 18px / 46px 2px no-repeat,
+              linear-gradient(var(--bracket), var(--bracket)) right 18px bottom 18px / 2px 46px no-repeat,
+              /* light from above, falling off toward the edges */
+              radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255,255,255,.55), transparent 70%),
+              radial-gradient(ellipse at 50% 115%, rgba(var(--glow),.22), transparent 60%),
+              /* faint grid on the "wall" */
+              linear-gradient(rgba(var(--sea),.07) 1px, transparent 1px) 0 0 / 48px 48px,
+              linear-gradient(90deg, rgba(var(--sea),.07) 1px, transparent 1px) 0 0 / 48px 48px,
+              linear-gradient(180deg, #e3e9e9, #d0d9d9); }
+.widget > * { position: relative; z-index: 1; }      /* content sits above the floor and scan line */
+/* the floor: a grid tilted away in perspective, fading out toward the horizon */
+.widget::before { content: ""; position: absolute; left: -50%; right: -50%; bottom: -2px; height: 52%;
+                  pointer-events: none; transform-origin: 50% 100%; transform: perspective(500px) rotateX(64deg);
+                  background:
+                      linear-gradient(rgba(var(--sea),.5) 2px, transparent 2px) 0 0 / 64px 64px,
+                      linear-gradient(90deg, rgba(var(--sea),.5) 2px, transparent 2px) 0 0 / 64px 64px;
+                  will-change: transform;          /* drawn once into its own layer, never redrawn */
+                  -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 90%);
+                          mask-image: linear-gradient(to top, #000 10%, transparent 90%); }
+/* a soft band of light sweeping down the page every few seconds */
+.widget::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 22%; pointer-events: none;
+                 background: linear-gradient(180deg, transparent, rgba(var(--glow),.05) 50%, rgba(var(--glow),.13) 75%, rgba(var(--glow),.05) 90%, transparent);
+                 transform: translateY(-100%); animation: w-scan 7s linear infinite; will-change: transform; }
+@keyframes w-scan { to { transform: translateY(560%); } }
+
+/* floating glass cards: big soft shadow underneath, thin teal accent along the top */
+.w-card { position: relative; padding: 26px 28px 30px; border: 1px solid rgba(var(--sea),.18); border-radius: 6px;
+          background: linear-gradient(180deg, rgba(240,245,245,.92), rgba(226,234,234,.85));
+          box-shadow: 0 30px 60px -28px rgba(var(--ink),.45), 0 2px 8px rgba(var(--ink),.08),
+                      0 0 0 1px rgba(255,255,255,.35) inset, 0 0 30px -10px rgba(var(--glow),.35); }
+.w-card::before { content: ""; position: absolute; left: 22px; top: -1px; width: 38%; height: 3px;
+                  background: linear-gradient(90deg, rgb(var(--glow)), rgba(var(--glow),0));
+                  box-shadow: 0 0 10px rgba(var(--glow),.9); }
+
+/* ---------- header ---------- */
+.w-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px;
+          border-bottom: 1px solid transparent;
+          border-image: linear-gradient(90deg, rgba(var(--glow),1), rgba(var(--sea),.05) 70%) 1; }
+.w-title { display: flex; align-items: center; gap: 14px; font-size: 26px; font-weight: 600;
+           color: rgb(var(--sea)); text-transform: uppercase; letter-spacing: 4px;
+           text-shadow: 0 0 16px rgba(var(--glow),.75); }
+.w-title .ti { font-size: 30px; }
+.w-chip { font-size: 13px; padding: 7px 14px; color: rgba(var(--ink),.75);
+          border: 1px solid rgba(var(--sea),.45); background: rgba(var(--glow),.10);
+          clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+
+/* ---------- section labels: "01  PRESETS ————" ---------- */
+.w-label { display: flex; align-items: center; gap: 12px; font-size: 12px; text-transform: uppercase;
+           color: rgba(var(--ink),.5); letter-spacing: 3px; margin: 30px 0 14px; }
+.w-label:first-child { margin-top: 0; }
+.w-label b { font-weight: 600; color: rgb(var(--sea)); text-shadow: 0 0 8px rgba(var(--glow),.7); }
+.w-label::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(var(--sea),.45), transparent); }
+
+.w-col { display: flex; flex-direction: column; }
+.w-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+.w-row { display: flex; gap: 18px; }
+.w-row .w-btn { min-width: 0; flex: 1; }
+.w-stack { display: flex; flex-direction: column; gap: 18px; }
+
+/* ---------- the button ----------
+   The outer shape is the border color; ::before is the face inside it (clip-path cuts off
+   normal borders at the corners, so the border is drawn this way instead).
+   ::after fills up from the bottom as you close a pinch on it (--pinch, set by cursor.js). */
+.w-btn { --c: 16px; --edge: rgba(var(--sea),.55); position: relative; isolation: isolate; box-sizing: border-box;
+         display: flex; align-items: center; justify-content: center; gap: 12px;
+         min-height: 78px; min-width: 150px; padding: 0 24px 4px; border: 0; cursor: pointer;
+         font: 600 19px Orbitron, system-ui, sans-serif; letter-spacing: 2.5px; color: rgb(var(--ink));
+         background: linear-gradient(180deg, var(--edge), color-mix(in srgb, var(--edge) 70%, #000));
+         clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
+         transition: transform .1s cubic-bezier(.3,.7,.2,1.3), background .08s ease, color .08s ease, opacity .15s; }
+/* the face sits 2px in at the top and sides but 6px at the bottom: that strip is the key's
+   "thickness". Pressing pushes the key down onto it (see .pressed / .tapped) */
+.w-btn::before, .w-btn::after { content: ""; position: absolute; inset: 2px 2px 6px 2px; z-index: -1;
+         clip-path: polygon(calc(var(--c) - 1px) 0, 100% 0, 100% calc(100% - var(--c) + 1px),
+                            calc(100% - var(--c) + 1px) 100%, 0 100%, 0 calc(var(--c) - 1px)); }
+.w-btn::before { background: linear-gradient(180deg, #f3f7f7 0%, var(--face) 45%, rgba(var(--sea),.12)), var(--face);
+                 transition: background .08s ease; }
+.w-btn::after { background: linear-gradient(0deg, rgba(var(--sea),.35), rgba(var(--sea),.08));
+                transform-origin: bottom; transform: scaleY(var(--pinch, 0)); transition: transform .08s linear; }
+.w-btn .ti { font-size: 24px; color: rgb(var(--sea)); }
+.w-btn[hidden] { display: none; }
+.w-btn:disabled { opacity: .3; cursor: default; }
+
+/* number buttons: big digit, small unit */
+.w-num { flex-direction: column; gap: 2px; }
+.w-num .big { font-size: 26px; line-height: 1; }
+.w-num .unit { font-size: 10px; letter-spacing: 3px; opacity: .55; }
+
+/* chosen (the preset that's set now) */
+.w-btn.on { --edge: rgb(var(--sea)); color: rgb(var(--sea)); }
+.w-btn.on::before { background: linear-gradient(180deg, rgba(var(--glow),.22), rgba(var(--sea),.08)), var(--face); }
+
+/* the cursor is on it */
+.w-btn.hot, .w-btn:hover:not(:disabled) { --edge: rgb(var(--sea)); transform: translateY(-3px) scale(1.05); }
+.w-btn.hot::before, .w-btn:hover:not(:disabled)::before {
+    background: linear-gradient(180deg, rgba(var(--glow),.30), rgba(var(--sea),.12)), var(--face); }
+/* tapped (a pinch click): one quick squash-and-flash, then back to normal right away,
+   even if you're still pinching. The fill starts full and drains out */
+.w-btn.tapped { animation: w-tap .2s ease-out; }
+.w-btn.tapped::after { animation: w-drain .2s ease-out; }
+@keyframes w-tap { 0% { transform: translateY(4px) scale(.96); } }
+@keyframes w-drain { 0% { transform: scaleY(1); background: rgba(var(--sea),.85); } 100% { transform: scaleY(0); } }
+/* held down: only for things you drag (data-drag), or the real mouse */
+.w-btn.pressed, .w-btn:active:not(:disabled) { transform: translateY(4px) scale(.97); color: #fff; transition-duration: .05s; }
+.w-btn.pressed::before, .w-btn:active:not(:disabled)::before { background: rgb(var(--sea)); }
+.w-btn.pressed .ti, .w-btn:active:not(:disabled) .ti { color: #fff; }
+
+/* main action: solid teal with white text */
+.w-primary { --edge: rgb(var(--sea)); color: #fff; text-shadow: 0 0 10px rgba(255,255,255,.7); }
+.w-primary .ti { color: #fff; }
+.w-primary::before { background: linear-gradient(180deg, rgba(var(--sea),.9), rgb(var(--sea))); }
+.w-primary.hot::before, .w-primary:hover:not(:disabled)::before { background: linear-gradient(180deg, rgb(var(--glow)), rgb(var(--sea))); }
+.w-alert { --edge: rgb(var(--amber)); color: #fff; animation: w-pulse 1s ease-in-out infinite; }
+.w-alert .ti { color: #fff; }
+.w-alert::before, .w-alert.hot::before { background: linear-gradient(180deg, rgb(240,165,20), rgb(var(--amber))); }
+@keyframes w-pulse { 50% { transform: scale(1.05); } }
+
+/* ---------- Timer ---------- */
+.timer-body { flex: 1; display: flex; align-items: center; justify-content: center; gap: 4vw; }
+/* the dial: a raised white disc with a sunken center, tilting a few degrees toward the cursor
+   (--cx / --cy come from cursor.js). Only the dial tilts, never the buttons, so aiming isn't affected */
+.timer-dial { position: relative; width: min(56vh, 32vw); aspect-ratio: 1; flex: none;
+              transform: perspective(1100px) rotateY(calc(var(--cx, 0) * 7deg)) rotateX(calc(var(--cy, 0) * -7deg));
+              transition: transform .25s ease-out; will-change: transform; }
+.timer-dial::before { content: ""; position: absolute; inset: 4%; border-radius: 50%;
+                      background: radial-gradient(circle at 35% 25%, #f2f6f6, #dfe7e7 70%);
+                      box-shadow: 0 40px 70px -30px rgba(var(--ink),.5), 0 6px 16px rgba(var(--ink),.1),
+                                  0 0 60px -10px rgba(var(--glow),.45),
+                                  inset 0 2px 2px rgba(255,255,255,.8), inset 0 -6px 14px rgba(var(--ink),.08); }
+.timer-dial::after { content: ""; position: absolute; inset: 21%; border-radius: 50%;
+                     background: radial-gradient(circle at 50% 35%, #eef3f3, #e2e9e9);
+                     box-shadow: inset 0 6px 16px rgba(var(--ink),.12), inset 0 -2px 3px #fff; }
+.timer-dial svg { position: relative; z-index: 1; }
+.timer-read { z-index: 2; }
+.timer-dial svg { display: block; width: 100%; height: 100%; overflow: visible; }
+/* 60 small ticks, every 5th one long and dark */
+.ring-minor { fill: none; stroke: rgba(var(--sea),.3);  stroke-width: 7;  stroke-dasharray: 1.2 18.91; }
+.ring-major { fill: none; stroke: rgba(var(--sea),.85); stroke-width: 14; stroke-dasharray: 2.4 98.13; }
+.ring-track { fill: none; stroke: rgba(var(--sea),.12); stroke-width: 12; }
+.ring-fill, .ring-glow { fill: none; stroke-linecap: round; transition: stroke-dashoffset .25s linear, stroke .3s; }
+.ring-fill  { stroke: rgb(var(--sea)); stroke-width: 12; }
+/* glow: wide faint copies of the arc underneath (no blur filter: those were slow) */
+.ring-glow  { stroke: rgba(var(--glow),.35); stroke-width: 24; }
+.ring-glow.outer { stroke: rgba(var(--glow),.14); stroke-width: 44; }
+.ring-head  { transform-origin: 200px 200px; transition: transform .25s linear, opacity .2s; }
+.ring-head .dot  { fill: #fff; stroke: rgb(var(--sea)); stroke-width: 4; }
+.ring-head .halo { fill: rgba(var(--glow),.35); }
+.ring-inner { fill: none; stroke: rgba(var(--sea),.35); stroke-width: 1.5; stroke-dasharray: 3 9;
+              transform-origin: 200px 200px; }
+
+.timer-read { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+.timer-time { display: flex; font-size: min(9.5vh, 6.2vw); font-weight: 600; line-height: 1; color: rgb(var(--ink));
+              text-shadow: 0 0 26px rgba(var(--glow),.45); }
+.timer-time .dg { width: .82em; text-align: center; }
+.timer-time .colon { width: .4em; text-align: center; opacity: .6; }
+.timer[data-state=running] .timer-time .colon { animation: w-blink 1s steps(2) infinite; }
+.timer-status { font-size: 15px; letter-spacing: 5px; padding: 5px 14px;
+                color: rgba(var(--ink),.65); border: 1px solid rgba(var(--sea),.35); }
+.timer-sub { font-size: 14px; letter-spacing: 3px; color: rgba(var(--ink),.5); }
+.timer[data-state=running] .timer-status { color: #fff; background: rgb(var(--sea)); border-color: rgb(var(--sea));
+                                           box-shadow: 0 0 18px rgba(var(--glow),.8); }
+.timer[data-state=paused] .timer-time { opacity: .5; }
+
+/* time's up: everything goes amber and blinks */
+.timer[data-state=ringing] .ring-fill, .timer[data-state=ringing] .ring-track { stroke: rgb(var(--amber)); }
+.timer[data-state=ringing] .ring-glow { stroke: rgba(255,180,40,.35); }
+.timer[data-state=ringing] .ring-glow.outer { stroke: rgba(255,180,40,.15); }
+.timer[data-state=ringing] .timer-time { color: rgb(var(--amber)); text-shadow: 0 0 26px rgba(255,180,40,.7); animation: w-blink .6s steps(2) infinite; }
+.timer[data-state=ringing] .timer-status { color: #fff; background: rgb(var(--amber)); border-color: rgb(var(--amber));
+                                           box-shadow: 0 0 18px rgba(255,180,40,.85);
+                                           animation: w-blink .6s steps(2) infinite; }
+.timer[data-state=ringing] { --bracket: rgb(var(--amber)); }
+@keyframes w-blink { 50% { opacity: .35; } }
+
+/* ---------- Weather ---------- */
+.wx-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
+           align-content: center; gap: 36px; padding-top: 20px; }   /* cards size to their content, centered */
+.wx-now, .wx-fore { display: flex; flex-direction: column; min-height: 0; }
+
+/* now: big icon + temperature, then six readings */
+.wx-hero { display: flex; align-items: center; gap: 22px; margin-top: 4px; }
+.wx-hero-icon .ti { font-size: min(13vh, 120px); color: rgb(var(--sea)); text-shadow: 0 0 24px rgba(var(--glow),.7); }
+.wx-hero-temp { font-size: min(14vh, 140px); font-weight: 600; line-height: 1; text-shadow: 0 0 26px rgba(var(--glow),.45); }
+.wx-hero-temp span { font-size: .3em; vertical-align: top; margin-left: 4px; color: rgb(var(--sea)); }
+.wx-cond { font-size: 26px; text-transform: uppercase; margin-top: 10px; letter-spacing: 3px; }
+.wx-sub { font-size: 14px; letter-spacing: 3px; color: rgba(var(--ink),.55); margin-top: 8px; }
+.wx-stats { margin-top: auto; padding-top: 36px; display: grid; gap: 14px;
+             grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }   /* 3 across, 2 on a narrow screen */
+.wx-stats > div { min-width: 0; display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 12px; padding: 12px 14px;
+                  background: rgba(var(--glow),.08); border: 1px solid rgba(var(--sea),.2); border-radius: 4px; }
+.wx-stats .ti { grid-row: span 2; font-size: 28px; color: rgb(var(--sea)); text-shadow: 0 0 10px rgba(var(--glow),.6); }
+.wx-stats b { font-size: 17px; font-weight: 600; white-space: nowrap; }
+.wx-stats small { font-size: 10px; letter-spacing: 2px; color: rgba(var(--ink),.55); }
+
+/* forecast side: view + unit buttons on top */
+.wx-controls { display: flex; justify-content: space-between; gap: 18px; margin-bottom: 22px; }
+.wx-seg { display: flex; gap: 14px; }
+.wx-seg .w-btn { min-width: 0; min-height: 72px; }
+.wx-unit { gap: 14px; }
+.wx-unit span { opacity: .35; }
+.wx-unit span.on { opacity: 1; color: rgb(var(--sea)); }
+
+/* hourly: one teal line for temperature, labels only on now / high / low */
+.wx-chart { position: relative; height: min(26vh, 260px); margin: 48px 0 10px; }
+.wx-chart svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.wx-area { fill: url(#wxArea); }
+.wx-glow { fill: none; stroke: rgba(var(--glow),.35); stroke-width: 12; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.wx-line { fill: none; stroke: rgb(var(--sea)); stroke-width: 3; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.wx-mark { position: absolute; width: 14px; height: 14px; margin: -10px 0 0 -10px; border-radius: 50%;
+           background: #fff; border: 3px solid rgb(var(--sea)); box-shadow: 0 0 12px rgba(var(--glow),.9); }
+.wx-mark-val { position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%); text-align: center;
+               font-size: 22px; font-weight: 600; white-space: nowrap; }
+.wx-mark-val small { display: block; font-size: 10px; font-weight: 400; letter-spacing: 3px; color: rgba(var(--ink),.55); }
+.wx-hours { position: relative; height: 64px; }
+.wx-hour { position: absolute; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px;
+           font-size: 12px; letter-spacing: 2px; color: rgba(var(--ink),.6); white-space: nowrap; }
+.wx-hour .ti { font-size: 26px; color: rgb(var(--sea)); }
+/* rain chance: its own row and scale (0-100%), not a second axis on the chart */
+.wx-rain-head { display: flex; justify-content: space-between; font-size: 12px; letter-spacing: 3px;
+                color: rgba(var(--ink),.55); margin-top: 16px; }
+.wx-rain-head .ti { color: rgb(var(--sea)); }
+.wx-rain { display: flex; align-items: flex-end; gap: 2px; height: 90px; margin-top: 10px; padding: 0 2%;
+           border-bottom: 1px solid rgba(var(--sea),.25); }
+.wx-bar { flex: 1; background: rgba(var(--sea),.55); border-radius: 4px 4px 0 0; }
+
+/* 7 day: each day's low-high as a bar on the whole week's scale */
+.wx-week { display: flex; flex-direction: column; margin-top: 4px; }
+.wx-day { display: grid; grid-template-columns: 96px 44px minmax(0, 1fr) 72px 52px minmax(0, 1.6fr) 52px;
+          align-items: center; gap: 16px; padding: 11px 4px; border-bottom: 1px solid rgba(var(--sea),.14); font-size: 18px; }
+.wx-day-name { font-weight: 600; letter-spacing: 3px; }
+.wx-day-icon .ti { font-size: 30px; color: rgb(var(--sea)); text-shadow: 0 0 10px rgba(var(--glow),.6); }
+.wx-day-text { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: rgba(var(--ink),.6);
+               white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wx-day-rain { font-size: 14px; color: rgb(var(--sea)); white-space: nowrap; }
+.wx-day-lo { text-align: right; color: rgba(var(--ink),.55); }
+.wx-day-hi { font-weight: 600; }
+.wx-range { position: relative; height: 8px; border-radius: 4px; background: rgba(var(--sea),.12); }
+.wx-range span { position: absolute; top: 0; bottom: 0; border-radius: 4px;
+                 background: linear-gradient(90deg, rgba(var(--sea),.5), rgb(var(--sea))); box-shadow: 0 0 10px rgba(var(--glow),.6); }
+
+.wx-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+            text-align: center; font-size: 16px; color: rgba(var(--ink),.7); }
+.wx-empty .ti { font-size: 64px; color: rgb(var(--sea)); }
+.wx-empty .ti-loader-2 { animation: w-spin 1s linear infinite; }
+@keyframes w-spin { to { transform: rotate(360deg); } }
+.weather.offline .wx-chip { color: rgb(var(--amber)); border-color: rgba(var(--amber),.6); }
+
+
+/* ---------- Rutgers Buses ---------- */
+.bs-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+           gap: 36px; padding-top: 20px; }
+.bs-pick, .bs-next { display: flex; flex-direction: column; min-height: 0; }
+/* a route's own color: a small swatch on its button, a solid tag beside each arrival */
+.bs-routes { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; }
+.w-btn.bs-route-btn { min-width: 0; min-height: 66px; padding: 0 18px 4px; font-size: 17px; }
+.bs-swatch { width: 14px; height: 14px; border-radius: 3px; background: var(--rc);
+             box-shadow: 0 0 0 2px rgba(255,255,255,.8), 0 0 10px var(--rc); }
+.bs-stops { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.bs-stop-list { display: flex; flex-direction: column; gap: 10px; }
+.w-btn.bs-stop { justify-content: flex-start; min-height: 66px; padding: 0 22px 4px; font: 500 17px system-ui, sans-serif;
+                 letter-spacing: .5px; text-align: left; }
+.bs-stop span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.bs-pager { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: auto; padding-top: 14px;
+            font-size: 14px; color: rgba(var(--ink),.65); }
+.bs-pager .w-btn { min-width: 110px; min-height: 66px; }
+/* right: the stop's name, the routes that stop there, recent stops, then the arrivals */
+.bs-stop-name { display: flex; align-items: center; gap: 14px; font: 600 30px system-ui, sans-serif; letter-spacing: .5px; }
+.bs-stop-name > .ti { font-size: 32px; color: rgb(var(--sea)); text-shadow: 0 0 14px rgba(var(--glow),.7); }
+.bs-stop-name span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.bs-stop-name .w-btn { min-width: 84px; min-height: 66px; padding: 0 0 4px; }
+.bs-stop-routes { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+.bs-stop-routes small { font-size: 12px; color: rgba(var(--ink),.55); }
+.bs-route { display: inline-flex; align-items: center; justify-content: center; min-width: 46px; height: 30px; padding: 0 10px;
+            box-sizing: border-box; border-radius: 4px; font: 700 14px system-ui, sans-serif; letter-spacing: .5px;
+            color: #fff; background: var(--rc); text-shadow: 0 1px 2px rgba(0,0,0,.55);
+            box-shadow: 0 0 0 1px rgba(0,0,0,.12) inset, 0 0 12px -2px var(--rc); }
+.bs-recent { display: flex; gap: 12px; margin: 12px 0 6px; }
+.bs-recent:empty { display: none; }
+.w-btn.bs-quick { flex: 1; min-width: 0; min-height: 66px; padding: 0 14px 4px; font: 500 15px system-ui, sans-serif;
+                  letter-spacing: .3px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; display: block; line-height: 62px; }
+.bs-list { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; margin-top: 12px; overflow: hidden; }
+.bs-arr { flex: none; display: flex; align-items: center; gap: 18px; height: 76px; box-sizing: border-box; padding: 0 18px; border-radius: 6px;
+          background: rgba(255,255,255,.45); border: 1px solid rgba(var(--sea),.14); }
+.bs-arr .bs-route { min-width: 64px; height: 44px; font-size: 18px; }
+.bs-route .ti { font-size: 1.2em; }
+.bs-arr-sub span { white-space: nowrap; }
+.bs-arr-main { flex: 1; min-width: 0; }
+.bs-arr-name { font: 600 19px system-ui, sans-serif; letter-spacing: .3px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.bs-arr-sub { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 11px; color: rgba(var(--ink),.6); }
+.bs-arr-sub .ti { font-size: 15px; margin-right: 4px; vertical-align: -2px; }
+.bs-arr.live .bs-arr-sub .ti-broadcast { color: rgb(var(--sea)); animation: bs-pulse 1.6s ease-in-out infinite; }
+.bs-arr.late .bs-arr-sub { color: rgb(var(--amber)); }
+.bs-dot { width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: .5; }
+.bs-arr-when { display: flex; flex-direction: column; align-items: flex-end; min-width: 100px; }
+.bs-arr-when b { font-size: 32px; font-weight: 600; line-height: 1; text-shadow: 0 0 14px rgba(var(--glow),.55); }
+.bs-arr-when small { font-size: 12px; margin-left: 6px; }
+.bs-arr-when > b + small { margin-top: -2px; }
+.bs-arr-when span { font: 500 13px system-ui, sans-serif; color: rgba(var(--ink),.55); margin-top: 4px; }
+.bs-arr:not(.live) { opacity: .78; }
+.bs-arr.soon { border-color: rgba(var(--amber),.5); box-shadow: 0 0 18px -6px rgba(var(--amber),.7); }
+.bs-arr.soon .bs-arr-when b { color: rgb(var(--amber)); text-shadow: 0 0 14px rgba(255,180,40,.6); }
+.buses .wx-empty { flex: 1; }
+.buses.offline .bs-chip { color: rgb(var(--amber)); border-color: rgba(var(--amber),.6); }
+@keyframes bs-pulse { 50% { opacity: .35; } }
+
+/* ---------- Buses: holographic map ---------- */
+.bs-head-right { display: flex; align-items: center; gap: 22px; }
+.bs-views { display: flex; gap: 10px; }
+.bs-views .w-btn { min-height: 62px; min-width: 128px; font-size: 16px; }
+.buses[data-view=map] .bs-next, .buses[data-view=list] .bs-mapcard { display: none; }
+/* the projection bed: a dark glass table set into the light page, edged in glowing teal */
+.bs-mapcard { --holo: 150,255,232; position: relative; min-height: 0; overflow: hidden; border-radius: 10px;
+              background: #021213; border: 1px solid rgba(var(--glow),.55);
+              box-shadow: 0 0 0 1px rgba(255,255,255,.5), 0 0 34px -4px rgba(var(--glow),.75),
+                          0 34px 60px -26px rgba(var(--ink),.7), inset 0 0 60px rgba(var(--glow),.18); }
+.bs-map { position: absolute; inset: 0; }
+/* the map plane leans back like a holo-table; it fades into the "horizon" at the top */
+.hm-stage { position: absolute; left: -7%; right: -7%; top: -4%; bottom: -3%;
+            transform: perspective(1700px) rotateX(20deg); transform-origin: 50% 70%;
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16%);
+            animation: hm-flicker 7s steps(1) infinite; }
+.hm-canvas { width: 100%; height: 100%; display: block; }
+@keyframes hm-flicker { 0%, 100% { opacity: 1; } 41% { opacity: .9; } 41.6% { opacity: 1; } 77% { opacity: .94; } 77.4% { opacity: 1; } }
+/* scanlines, and a slow bright band sweeping down */
+.hm-scan { position: absolute; inset: 0; pointer-events: none;
+           background: repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px); }
+.hm-scan::after { content: ""; position: absolute; left: 0; right: 0; height: 18%; top: -18%;
+                  background: linear-gradient(180deg, transparent, rgba(var(--glow),.05) 70%, rgba(var(--holo),.09) 92%, transparent);
+                  animation: hm-band 5.5s linear infinite; will-change: transform; }
+@keyframes hm-band { to { transform: translateY(700%); } }
+/* HUD: flat text in the corners, over the tilted map */
+.hm-hud { position: absolute; inset: 0; pointer-events: none; font-family: Orbitron, system-ui, sans-serif;
+          color: rgb(var(--holo)); text-shadow: 0 0 10px rgba(var(--glow),.85);
+          background:
+              linear-gradient(rgb(var(--glow)), rgb(var(--glow))) 14px 14px / 36px 2px no-repeat,
+              linear-gradient(rgb(var(--glow)), rgb(var(--glow))) 14px 14px / 2px 36px no-repeat,
+              linear-gradient(rgb(var(--glow)), rgb(var(--glow))) right 14px top 14px / 36px 2px no-repeat,
+              linear-gradient(rgb(var(--glow)), rgb(var(--glow))) right 14px top 14px / 2px 36px no-repeat,
+              linear-gradient(rgb(var(--glow)), rgb(var(--glow))) 14px bottom 14px / 36px 2px no-repeat,
+              linear-gradient(rgb(var(--glow)), rgb(var(--glow))) 14px bottom 14px / 2px 36px no-repeat,
+              linear-gradient(rgb(var(--glow)), rgb(var(--glow))) right 14px bottom 14px / 36px 2px no-repeat,
+              linear-gradient(rgb(var(--glow)), rgb(var(--glow))) right 14px bottom 14px / 2px 36px no-repeat; }
+.hm-hud > div { position: absolute; }
+.hm-tl { left: 30px; top: 26px; display: flex; flex-direction: column; gap: 6px; }
+.hm-tl b { font-size: 15px; font-weight: 600; letter-spacing: 5px; }
+.hm-tl b::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 10px; border-radius: 50%;
+                   background: #ff5a5a; box-shadow: 0 0 10px #ff5a5a; animation: bs-pulse 1.2s ease-in-out infinite; }
+.hm-tl span, .hm-tr span { font-size: 11px; letter-spacing: 2.5px; opacity: .75; }
+.hm-tr { right: 30px; top: 26px; }
+.hm-tr b { font-size: 22px; margin-right: 8px; }
+.hm-fit { left: 26px; bottom: 64px; display: flex; gap: 10px; pointer-events: auto; text-shadow: none; }
+.hm-fit .w-btn { min-width: 116px; min-height: 62px; font-size: 14px; }
+.hm-bl { left: 30px; bottom: 26px; display: flex; align-items: center; gap: 12px; font-size: 13px; letter-spacing: 2px; }
+.hm-bl small { font-size: 11px; opacity: .7; }
+.hm-swatch { width: 26px; height: 4px; border-radius: 2px; background: var(--rc); box-shadow: 0 0 10px var(--rc); }
+.hm-br { right: 30px; bottom: 22px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.hm-br small { font: 10px system-ui, sans-serif; letter-spacing: .5px; opacity: .5; text-shadow: none; }
+.hm-scale { display: flex; align-items: center; gap: 10px; font-size: 11px; letter-spacing: 2px; }
+.hm-scale i { height: 6px; border: 1.5px solid rgb(var(--holo)); border-top: 0; box-shadow: 0 2px 8px -2px rgba(var(--glow),.9); }
+/* the next buses at your stop, as a floating holo panel */
+.bs-map-next { position: absolute; right: 28px; top: 74px; width: 300px; pointer-events: none; }
+.hm-next, .hm-note { padding: 14px 16px; border: 1px solid rgba(var(--glow),.6); border-radius: 4px;
+                     background: linear-gradient(180deg, rgba(4,40,40,.78), rgba(2,22,23,.7));
+                     box-shadow: 0 0 22px -6px rgba(var(--glow),.8), inset 0 0 18px rgba(var(--glow),.12);
+                     color: rgb(var(--holo)); }
+.hm-note { display: flex; align-items: center; gap: 12px; font: 500 14px system-ui, sans-serif; }
+.hm-note .ti { font-size: 22px; }
+.hm-note .ti-loader-2 { animation: w-spin 1s linear infinite; }
+.hm-next-head { display: flex; align-items: center; gap: 8px; padding-bottom: 10px; margin-bottom: 6px;
+                border-bottom: 1px solid rgba(var(--glow),.35); font: 600 15px system-ui, sans-serif; letter-spacing: .3px; }
+.hm-next-head .ti { color: #ffc350; text-shadow: 0 0 10px rgba(255,195,80,.9); }
+.hm-next-head span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.hm-next-row { display: flex; align-items: center; gap: 12px; padding: 6px 0; }
+.hm-next-row .bs-route { height: 26px; min-width: 44px; font-size: 13px; }
+.hm-next-kind { flex: 1; font-size: 10px; letter-spacing: 2px; opacity: .7; }
+.hm-next-row b { font-family: Orbitron, system-ui, sans-serif; font-size: 22px; font-weight: 600; text-shadow: 0 0 12px rgba(var(--glow),.9); }
+.hm-next-row b small { font-size: 10px; margin-left: 4px; }
+.hm-next-row.soon b { color: #ffc350; text-shadow: 0 0 12px rgba(255,180,40,.9); }
+.hm-next-none { font-size: 11px; letter-spacing: 2px; opacity: .7; padding-top: 6px; }
+/* the map's own buttons: dark holo glass instead of light keycaps */
+.hm-fit .w-btn { --edge: rgba(var(--glow),.65); color: rgb(var(--holo)); }
+.hm-fit .w-btn .ti { color: rgb(var(--holo)); }
+.hm-fit .w-btn::before { background: linear-gradient(180deg, rgba(12,64,62,.96), rgba(3,30,31,.96)); }
+.hm-fit .w-btn.on { --edge: rgb(var(--glow)); }
+.hm-fit .w-btn.on::before { background: linear-gradient(180deg, rgba(40,226,190,.5), rgba(12,110,100,.6)); }
+.hm-fit .w-btn.hot::before { background: linear-gradient(180deg, rgba(60,240,205,.6), rgba(12,130,115,.7)); }
+.hm-fit .w-btn.pressed::before { background: rgb(var(--glow)); }
+
+/* ---------- Spotify ----------
+   A dark room instead of the white one, in Spotify's own colors (black, white, #1ED760 green).
+   Redefining the color variables recolors every shared piece (buttons, cards, labels) at once. */
+.widget.spotify { --sea: 30,215,96; --glow: 30,215,96; --ink: 255,255,255; --amber: 255,190,70; --face: #1a1d1b;
+    padding-bottom: 40px;
+    background:
+        linear-gradient(var(--bracket), var(--bracket)) 18px 18px / 46px 2px no-repeat,
+        linear-gradient(var(--bracket), var(--bracket)) 18px 18px / 2px 46px no-repeat,
+        linear-gradient(var(--bracket), var(--bracket)) right 18px bottom 18px / 46px 2px no-repeat,
+        linear-gradient(var(--bracket), var(--bracket)) right 18px bottom 18px / 2px 46px no-repeat,
+        radial-gradient(ellipse 60% 55% at 24% 38%, rgba(var(--glow),.17), transparent 70%),
+        radial-gradient(ellipse at 50% 115%, rgba(var(--glow),.2), transparent 60%),
+        linear-gradient(rgba(var(--sea),.05) 1px, transparent 1px) 0 0 / 48px 48px,
+        linear-gradient(90deg, rgba(var(--sea),.05) 1px, transparent 1px) 0 0 / 48px 48px,
+        linear-gradient(180deg, #121212, #060807); }
+.widget.spotify::before { opacity: .5; }
+.spotify [hidden] { display: none; }
+/* the album cover's colors spilling into the room: its 64 px version stretched over the page */
+.spotify > .sp-ambient { position: absolute; inset: 0; z-index: 0; opacity: .13; pointer-events: none;
+    background-size: cover; background-position: center; }
+.spotify .w-card { padding: 22px 24px; background: linear-gradient(180deg, rgba(24,28,26,.86), rgba(10,13,11,.8)); border-color: rgba(var(--sea),.28);
+    box-shadow: 0 30px 60px -28px #000, inset 0 0 40px rgba(var(--glow),.06), 0 0 30px -10px rgba(var(--glow),.45); }
+.spotify .w-chip { max-width: 50%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.spotify.offline .sp-chip { color: rgb(var(--amber)); border-color: rgba(var(--amber),.6); }
+.spotify .w-btn { --edge: rgba(var(--sea),.38); --c: 12px; min-width: 0; min-height: 66px; padding: 0 14px 4px; font-size: 14px; letter-spacing: 1.5px; }
+.spotify .w-btn::before { background: linear-gradient(180deg, #262b28, var(--face) 60%, rgba(var(--sea),.1)), var(--face); }
+.spotify .w-btn.on { --edge: rgb(var(--sea)); }
+.spotify .w-btn.on::before { background: linear-gradient(180deg, rgba(var(--glow),.26), rgba(var(--sea),.1)), var(--face); }
+.spotify .w-btn.hot, .spotify .w-btn:hover:not(:disabled) { --edge: rgb(var(--sea)); }
+.spotify .w-btn.hot::before, .spotify .w-btn:hover:not(:disabled)::before { background: linear-gradient(180deg, rgba(var(--glow),.42), rgba(var(--sea),.16)), var(--face); }
+/* the main buttons are Spotify's: solid green with black on it */
+.spotify .w-primary, .spotify .w-primary .ti { color: #000; text-shadow: none; }
+.spotify .w-primary::before { background: rgb(var(--sea)); }
+.spotify .w-primary.hot::before, .spotify .w-primary:hover:not(:disabled)::before { background: #6cf59b; }
+
+.sp-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); gap: 28px; padding-top: 20px; }
+.sp-now, .sp-lib { display: flex; flex-direction: column; min-height: 0; min-width: 0; box-sizing: border-box; }
+
+/* the album: a round hologram floating on a beam of light, with the song's progress around it.
+   It tilts toward the cursor like the Timer dial (--cx / --cy come from cursor.js) */
+.sp-stage { position: relative; flex: 1; min-height: 0; container-type: size; display: flex; align-items: center; justify-content: center; }
+.sp-disc { position: relative; width: min(94cqh, 88cqw); aspect-ratio: 1;
+    transform: perspective(1100px) rotateY(calc(var(--cx, 0) * 9deg)) rotateX(calc(var(--cy, 0) * -9deg));
+    transition: transform .25s ease-out; will-change: transform; }
+.sp-disc svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.spotify .ring-track { stroke: rgba(255,255,255,.12); stroke-width: 6; }
+.spotify .ring-fill { stroke-width: 6; }
+.spotify .ring-glow { stroke-width: 18; }
+.spotify .ring-minor { stroke: rgba(var(--sea),.45); stroke-width: 5; }
+.sp-art { position: absolute; inset: 8.5%; border-radius: 50%; overflow: hidden; background: #101311; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 0 1px rgba(var(--sea),.6), 0 0 50px -6px rgba(var(--glow),.6); }
+.sp-art img { width: 100%; height: 100%; object-fit: cover; }
+.sp-art .ti { font-size: 80px; color: rgba(var(--sea),.7); }
+/* hologram scan lines and a glassy highlight over the cover */
+.sp-art::after { content: ""; position: absolute; inset: 0; border-radius: 50%;
+    background: linear-gradient(130deg, rgba(255,255,255,.24), transparent 38%), repeating-linear-gradient(0deg, rgba(0,0,0,.2) 0 1px, transparent 1px 4px);
+    box-shadow: inset 0 0 34px rgba(var(--glow),.4); }
+/* two arcs circling the disc while music plays */
+.sp-orbit { position: absolute; inset: -3.5%; border-radius: 50%; border: 2px solid transparent; border-top-color: rgba(var(--sea),.9); border-bottom-color: rgba(var(--sea),.35);
+    animation: w-spin 9s linear infinite paused; will-change: transform; }
+.spotify[data-playing=yes] .sp-orbit { animation-play-state: running; }
+/* the projector: a soft pool of light under the disc */
+.sp-beam { position: absolute; left: 12%; right: 12%; bottom: -10px; height: 26%; opacity: .8; transition: opacity .5s;
+    background: radial-gradient(ellipse 50% 50% at 50% 60%, rgba(var(--glow),.55), rgba(var(--glow),.12) 55%, transparent 72%); }
+.spotify[data-playing=no] .sp-beam { opacity: .25; }
+
+/* names use a normal font: easier to read, and it has every language's letters */
+.sp-title, .sp-artist { flex: none; font-family: system-ui, sans-serif; letter-spacing: 0; text-align: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sp-title { margin-top: 14px; font-size: 26px; line-height: 1.3; font-weight: 700; }
+.sp-artist { font-size: 17px; line-height: 1.4; min-height: 1.4em; color: rgba(var(--ink),.65); }
+
+/* seek and volume: a thin line inside a tall grab area */
+.sp-seek, .sp-vol { flex: none; display: flex; align-items: center; gap: 14px; font: 500 14px system-ui, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: 0; color: rgba(var(--ink),.7); }
+.sp-seek > span, .sp-volnum { min-width: 38px; }
+.sp-t1, .sp-volnum { text-align: right; }
+.sp-vol .ti { font-size: 24px; color: rgb(var(--sea)); min-width: 38px; }
+.sp-vol.off { opacity: .35; }
+.sp-bar { --f: 0; position: relative; flex: 1; height: 46px; cursor: pointer; touch-action: none; }
+.sp-bar::before, .sp-bar i { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 6px; margin-top: -3px; border-radius: 3px; background: rgba(255,255,255,.18); }
+.sp-bar i { transform-origin: left; transform: scaleX(var(--f)); background: rgb(var(--sea)); box-shadow: 0 0 12px rgba(var(--glow),.8); }
+.sp-bar b { position: absolute; left: calc(var(--f) * 100%); top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: #fff; box-shadow: 0 0 12px rgba(var(--glow),.9); transition: transform .12s; }
+.sp-bar.hot b, .sp-bar:hover b { transform: scale(1.45); }
+.sp-bar.pressed b { transform: scale(1.8); background: rgb(var(--sea)); }
+.sp-bar.off { pointer-events: none; }
+
+.sp-controls, .sp-extra { flex: none; display: flex; align-items: center; justify-content: center; gap: 12px; }
+.sp-controls { margin: 2px 0 12px; }
+.spotify .w-btn.sp-round { flex: 1; padding: 0 0 4px; min-height: 70px; }
+.spotify .w-btn.sp-round .ti { font-size: 28px; }
+.spotify .w-btn.sp-play { flex: 1.4; min-height: 80px; }
+.spotify .w-btn.sp-play .ti { font-size: 38px; }
+.spotify .w-btn:not(.on):not(.w-primary) .ti { color: rgba(255,255,255,.88); }
+.sp-extra { margin-bottom: 4px; }
+.spotify .sp-extra .w-btn { flex: 1; font-size: 12px; gap: 8px; padding: 0 6px 4px; }
+
+/* ---- library ---- */
+.sp-tabs { flex: none; display: flex; gap: 10px; margin-bottom: 14px; }
+.sp-tabs:empty { display: none; }
+.spotify .sp-tabs .w-btn { flex: 1; flex-direction: column; gap: 4px; font-size: 11px; letter-spacing: 1px; padding: 0 4px 4px; }
+.sp-head { flex: none; display: flex; flex-direction: column; gap: 12px; }
+.sp-head:not(:empty) { margin-bottom: 14px; }
+.sp-segs { display: flex; gap: 10px; }
+.spotify .sp-segs .w-btn { flex: 1; min-height: 60px; font-size: 12px; }
+.sp-detail { display: flex; align-items: center; gap: 14px; }
+.sp-thumb { flex: none; width: 78px; height: 78px; border-radius: 4px; overflow: hidden; box-shadow: 0 0 22px -2px rgba(var(--glow),.6); }
+.sp-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.sp-names { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; text-align: left; font-family: system-ui, sans-serif; letter-spacing: 0; }
+.sp-names b, .sp-names span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sp-names span { font-size: 14px; font-weight: 400; color: rgba(var(--ink),.6); }
+.sp-detail .sp-names b { font-size: 24px; font-weight: 700; }
+.spotify .w-btn.sp-back { flex: none; width: 78px; }
+.spotify .w-btn.sp-small { flex: none; min-width: 78px; }
+
+.sp-list { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+/* room for the hover "lift", which would otherwise be cut off at the list's edge */
+.sp-list { margin: 0 -6px; padding: 0 6px; }
+.sp-list .wx-empty small { font: 14px system-ui, sans-serif; letter-spacing: 0; opacity: .7; }
+.sp-list .wx-empty > span { font-family: system-ui, sans-serif; font-size: 18px; letter-spacing: 0; }
+.sp-list .wx-empty .w-btn { padding: 0 30px 4px; }
+.sp-list .wx-empty .w-btn .ti { font-size: 24px; }
+.sp-rows { display: flex; flex-direction: column; gap: 8px; }
+.sp-row { display: flex; gap: 8px; height: 66px; }
+.spotify .w-btn.sp-song { flex: 1; justify-content: flex-start; gap: 14px; padding: 0 18px 4px 8px; font-family: system-ui, sans-serif; letter-spacing: 0; }
+.spotify .w-btn.sp-song.hot, .spotify .w-btn.sp-song:hover:not(:disabled) { transform: translateY(-1px) scale(1.006); }
+.sp-song img, .sp-song .sp-noart { flex: none; width: 48px; height: 48px; border-radius: 3px; object-fit: cover; }
+.sp-noart { display: inline-flex; align-items: center; justify-content: center; background: rgba(var(--sea),.1); }
+.sp-song b { font-size: 17px; font-weight: 600; color: #fff; }
+.sp-song.on b { color: rgb(var(--sea)); }
+.sp-num { flex: none; width: 34px; text-align: center; font-size: 13px; font-weight: 400; color: rgba(var(--ink),.5); }
+.sp-dur { flex: none; font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums; color: rgba(var(--ink),.6); }
+.spotify .w-btn.sp-dots { flex: none; width: 74px; padding: 0 0 4px; }
+/* the little bars on the song that's playing */
+.sp-eq { display: inline-flex; align-items: flex-end; gap: 3px; height: 16px; }
+.sp-eq i { width: 4px; height: 100%; background: rgb(var(--sea)); transform-origin: bottom; animation: sp-eq .9s ease-in-out infinite alternate paused; }
+.sp-eq i:nth-child(2) { animation-duration: .6s; } .sp-eq i:nth-child(3) { animation-duration: .75s; }
+.spotify[data-playing=yes] .sp-eq i { animation-play-state: running; }
+@keyframes sp-eq { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
+
+.sp-tiles { display: grid; gap: 14px; }
+.spotify .w-btn.sp-tile { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; min-height: 0; padding: 10px 10px 12px; text-align: left;
+    font-family: system-ui, sans-serif; letter-spacing: 0; }
+.spotify .w-btn.sp-tile.hot, .spotify .w-btn.sp-tile:hover:not(:disabled) { transform: translateY(-2px) scale(1.02); }
+.sp-cover { flex: 1; min-height: 0; margin-bottom: 6px; display: flex; align-items: center; justify-content: center; }
+.sp-cover img, .sp-cover .sp-noart { height: 100%; max-width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 4px; }
+.sp-tile.artist .sp-cover > * { border-radius: 50%; }
+.sp-cover .ti { font-size: 52px; }
+.sp-tile b, .sp-tile small { flex: none; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 1.35; }
+.sp-tile b { font-size: 15px; font-weight: 600; color: #fff; }
+.sp-tile small { font-size: 12px; font-weight: 400; color: rgba(var(--ink),.6); }
+
+.sp-actions { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(78px, 110px); gap: 14px; align-content: center; }
+.spotify .w-btn.sp-act { font-size: 15px; }
+.spotify .w-btn.sp-act .ti { font-size: 28px; }
+
+.sp-pager { flex: none; display: flex; align-items: center; justify-content: space-between; margin-top: 14px; font-size: 13px; color: rgba(var(--ink),.65); }
+.spotify .sp-pager .w-btn { width: 150px; }
+.sp-pager:empty, .sp-keys:empty { display: none; }
+
+/* search box and on-screen keyboard */
+.spotify .w-btn.sp-query { justify-content: flex-start; min-height: 68px; font: 500 22px system-ui, sans-serif; letter-spacing: 0; color: #fff; }
+.spotify .w-btn.sp-query.hot, .spotify .w-btn.sp-query:hover { transform: none; }
+.sp-query > span { overflow: hidden; white-space: pre; }
+.sp-query em { font-style: normal; opacity: .4; }
+.sp-caret { display: inline-block; width: 2px; height: 1.1em; margin-left: 3px; vertical-align: -3px; background: rgb(var(--sea)); animation: w-blink 1s steps(2) infinite; }
+.sp-keys { flex: none; display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.sp-keyrow { display: flex; gap: 8px; }
+.spotify .w-btn.sp-key { flex: 1 1 0; min-height: 64px; padding: 0 0 4px; font-size: 19px; }
+.spotify .w-btn.sp-key.wide { flex-grow: 1.55; font-size: 14px; }
+.spotify .w-btn.sp-key.space { flex-grow: 5; font-size: 13px; }
+.spotify .w-btn.sp-key.go { flex-grow: 2.6; font-size: 14px; }
+
+.spotify > .sp-toast { position: absolute; left: 50%; bottom: 54px; z-index: 3; padding: 14px 26px; border-radius: 4px; pointer-events: none;
+    font: 600 17px system-ui, sans-serif; letter-spacing: 0; color: #000; background: rgb(var(--sea)); box-shadow: 0 0 40px rgba(var(--glow),.7);
+    opacity: 0; transform: translate(-50%, 20px); transition: opacity .2s, transform .2s; }
+.spotify > .sp-toast.show { opacity: 1; transform: translate(-50%, 0); }

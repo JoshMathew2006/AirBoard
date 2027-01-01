@@ -1,0 +1,24 @@
+{
+  "name": "airboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Gesture-controlled smart mirror dashboard",
+  "main": "electron-main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joshmathew2006/AirBoard.git"
+  },
+  "author": "Josh Mathew",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/joshmathew2006/AirBoard/issues"
+  },
+  "homepage": "https://github.com/joshmathew2006/AirBoard#readme",
+  "devDependencies": {
+    "electron": "^45.7.0"
+  }
+}

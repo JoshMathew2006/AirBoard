@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval';
+    style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com;
+    font-src 'self' https://cdn.jsdelivr.net https://fonts.gstatic.com;
+    connect-src 'self' https://cdn.jsdelivr.net https://storage.googleapis.com https://api.open-meteo.com https://rutgers.tripshot.com ws://localhost:8000 http://localhost:8000 http://127.0.0.1:8000 http://127.0.0.1:8767;
+    img-src 'self' data: blob: https:;
+    media-src 'self' blob: mediastream:;
+    worker-src 'self' blob:;
+    frame-src https: http://127.0.0.1:8770;">
+<title>Airboard</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&display=swap">
+<link rel="stylesheet" href="widgets.css">
+<style>
+    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+    /* the camera fills the screen, flipped like a mirror */
+    #video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+    /* holograms get drawn on this, on top of everything; clicks pass through to the pages */
+    #gl { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    #overlay { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    #status { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+              color: #3fe0b8; font: 16px system-ui, sans-serif; text-shadow: 0 0 8px #3fe0b8; }
+    #debug { position: fixed; left: 16px; top: 12px; color: #3fe0b8; white-space: pre;
+             font: 14px/1.5 system-ui, sans-serif; text-shadow: 0 0 6px #000; pointer-events: none; }
+
+    /* full-screen pages: hidden and slightly shrunk until opened (iOS-style curve) */
+    #pages { position: fixed; inset: 0; }
+    .panel { position: absolute; inset: 0; overflow: hidden; background: #dbe2e2;
+             opacity: 0; pointer-events: none; transform: scale(0.92);
+             transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.3s ease; }
+    .panel.active { opacity: 1; pointer-events: auto; transform: none; }
+    .panel.closing { opacity: 0; transform: translateY(40%) scale(0.8); }
+    .panel.minimized { transform: translateY(70%) scale(0.4); }
+    .panel webview { width: 100%; height: 100%; border: 0; }
+    .page-simple { height: 100%; display: flex; flex-direction: column; align-items: center;
+                   justify-content: center; gap: 12px; color: #0c262a; letter-spacing: 2px;
+                   font-family: Orbitron, system-ui, sans-serif;
+                   background: radial-gradient(circle at 50% 40%, rgba(40,226,190,0.16), transparent 55%), linear-gradient(180deg, #e3e9e9, #d0d9d9); }
+    .page-title { font-size: 28px; color: #0c9680; text-transform: uppercase; text-shadow: 0 0 16px rgba(40,226,190,0.75); }
+    .page-big { font-size: 160px; font-weight: 600; line-height: 1; text-shadow: 0 0 30px rgba(40,226,190,0.5); }
+    .page-sub { font-size: 20px; opacity: 0.7; }
+
+    #rangeFrame { position: fixed; inset: 0; pointer-events: none; z-index: 5;
+              border: 6px solid transparent; transition: border-color .25s, box-shadow .25s; }
+    #rangeFrame.good  { border-color: rgba(63,224,184,.85); box-shadow: inset 0 0 40px rgba(63,224,184,.35); }
+    #rangeFrame.close { border-color: rgba(255,212,90,.85); box-shadow: inset 0 0 40px rgba(255,212,90,.35); }
+    #rangeFrame.far   { border-color: rgba(255,80,70,.85);  box-shadow: inset 0 0 40px rgba(255,80,70,.35); }
+</style>
+</head>
+<body>
+    <video id="video" autoplay playsinline muted></video>
+    <div id="pages"></div>
+    <canvas id="gl"></canvas>
+    <canvas id="overlay"></canvas>
+    <div id="status">Starting camera...</div>
+    <div id="debug"></div>
+    <div id="rangeFrame"></div>
+    <script type="module" src="mirror.js"></script>
+</body>
+</html>

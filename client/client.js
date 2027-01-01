@@ -65,10 +65,10 @@ document.addEventListener("visibilitychange", () => {
 let handLandmarker = null;
 let latestHandLandmarks = [];
 let latestWorldLandmarks = [];
+
 const webcamVideo = document.createElement("video");
 webcamVideo.style.display = "none";
 document.body.appendChild(webcamVideo);
-
 
 let gestureCursor = null;
 let mousePos = {x: 0, y: 0};
@@ -325,6 +325,7 @@ function remapRange(value, inMin, inMax, outMin, outMax) {
 
     return ((clamped - inMin) / (inMax - inMin)) * (outMax - outMin) + outMin;
 }
+
 
 function getCursorPosition(hand){
     const smoothedRaw = getSmoothedRawPosition(hand);
@@ -977,6 +978,74 @@ function cleanupRemovedSpotify() {
     }
 }
 
+// ---------- Clock widget (round) ----------
+let clockEditors = {};
+
+function ensureClockWidget(obj_id) {
+    if (clockEditors[obj_id]) return clockEditors[obj_id];
+
+    // like Spotify: the disc is the biggest circle that fits in the box
+    const wrapper = makeDiv(`
+        position: absolute; pointer-events: none;
+        display: flex; align-items: center; justify-content: center;
+        container-type: size; user-select: none;`);
+    const disc = makeDiv(`
+        position: relative; flex: none; box-sizing: border-box;
+        width: min(100cqw, 100cqh); height: min(100cqw, 100cqh);
+        border-radius: 50%; overflow: hidden; pointer-events: auto;
+        backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);`);
+
+    disc.innerHTML = `
+        <svg viewBox="0 0 100 100" style="width:100%; height:100%; display:block" stroke-linecap="round">
+            <line class="hour"   x1="50" y1="50" x2="50" y2="29" stroke="currentColor" stroke-width="4.2"/>
+            <line class="minute" x1="50" y1="50" x2="50" y2="15" stroke="currentColor" stroke-width="2.6"/>
+            <circle cx="50" cy="50" r="3.2" fill="currentColor"/>
+            <!-- digital window drawn last, so the hands pass under it and the time stays readable -->
+            <polygon class="digital-bg" points="20.5,62 51,62 51,71.5 47.5,75 17,75 17,65.5" stroke-width="1"/>
+            <text class="digital" x="34" y="71.4" text-anchor="middle" font-size="7.2" font-weight="700"
+                  letter-spacing="0.3" font-family="Orbitron, sans-serif" fill="currentColor"></text>
+        </svg>`;
+
+    wrapper.append(disc);
+    document.getElementById("noteContainer").appendChild(wrapper);
+
+    disc.addEventListener("mousedown", (e) => {
+        draggingId = obj_id;
+        selectedId = obj_id;
+        e.stopPropagation();
+    });
+
+    const q = s => disc.querySelector(s);
+    const entry = {
+        wrapper, disc,
+        digitalBg: q(".digital-bg"), digital: q(".digital"),
+        hourHand: q(".hour"), minuteHand: q(".minute"),
+        lastKey: null,
+    };
+    clockEditors[obj_id] = entry;
+    return entry;
+}
+
+function updateClockWidget(entry) {
+    const now = new Date();
+    const h = now.getHours() % 12, m = now.getMinutes();
+    const key = `${h}:${m}`;
+    if (entry.lastKey === key) return;   // only redraws once a minute
+    entry.hourHand.setAttribute("transform", `rotate(${h * 30 + m * 0.5} 50 50)`);
+    entry.minuteHand.setAttribute("transform", `rotate(${m * 6} 50 50)`);
+    entry.digital.textContent = `${h || 12}:${String(m).padStart(2, "0")}`;
+    entry.lastKey = key;
+}
+
+function cleanupRemovedClocks() {
+    for (const id in clockEditors) {
+        if (!latestState[id]) {
+            clockEditors[id].wrapper.remove();
+            delete clockEditors[id];
+        }
+    }
+}
+
 function ensureNoteEditor(obj_id) {
     if (noteEditors[obj_id]) return noteEditors[obj_id].quill;
 
@@ -1151,7 +1220,7 @@ function cleanupRemovedChats(){
 
 function raiseWidget(id) {
     if (id === null) return;
-    const entry = noteEditors[id] || chatEditors[id] || weatherEditors[id] || spotifyEditors[id];
+    const entry = noteEditors[id] || chatEditors[id] || weatherEditors[id] || spotifyEditors[id] || clockEditors[id];
     const container = document.getElementById("noteContainer");
     if (entry && container.lastElementChild !== entry.wrapper) container.appendChild(entry.wrapper);
 }
@@ -1212,7 +1281,7 @@ function pickLockedHand(landmarks) {
     return best;
 }
 
-const OVERLAY_TYPES = new Set(["note", "chat", "weather", "spotify"]);   // drawn as page elements, not canvas boxes
+const OVERLAY_TYPES = new Set(["note", "chat", "weather", "spotify", "clock"]);
 
 function draw() {
 
@@ -1253,6 +1322,7 @@ function draw() {
             console.log("cursor HIDDEN (no hand detected at all)");
         }
     }
+
     if (cursorLostFrames > CURSOR_HIDE_AFTER) {
         gestureCursor = null;
     }
@@ -1324,6 +1394,7 @@ function draw() {
     cleanupRemovedNotes();
     cleanupRemovedWeather();
     cleanupRemovedSpotify();
+    cleanupRemovedClocks();
     cleanupRemovedChats();
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.save();
@@ -1442,6 +1513,27 @@ function draw() {
                 entry.lastOutline = outlineColor;
             }
             updateSpotifyWidget(entry);
+        }
+        else if (obj.type === "clock") {
+            const entry = ensureClockWidget(id);
+            placeWidget(entry, obj);
+
+            const colorKey = bgColor + bodyColor;
+            if (entry.lastColors !== colorKey) {   // only restyle when the theme changes
+                entry.disc.style.background = hexToRgba(bodyColor, 0.25);
+                entry.disc.style.color = getContrastingTextColor(bgColor);   // hands + digits
+                entry.digitalBg.setAttribute("fill", bgColor);               // matches the page
+                entry.digitalBg.setAttribute("stroke", bodyColor);
+                entry.lastColors = colorKey;
+                entry.lastOutline = null;
+            }
+            const outlineColor = (id === selectedId) ? "#FFFFFF" : (id === hoveredId ? bgColor : bodyColor);
+            if (entry.lastOutline !== outlineColor) {
+                entry.disc.style.border = `2px solid ${outlineColor}`;
+                entry.disc.style.boxShadow = `0 0 20px ${outlineColor}, 0 0 10px ${outlineColor}`;
+                entry.lastOutline = outlineColor;
+            }
+            updateClockWidget(entry);
         }
 
 
@@ -1860,7 +1952,7 @@ function updateTrash() {
 const MENU_DWELL_MS = 300;         // point this long before the buttons appear
 const MENU_CLOSE_DELAY_MS = 400;   // grace time when the cursor slips off
 const MENU_REACH = 32 + 68 + 10;   // line + button + margin (px), for flipping to the left side
-const KEEP_ASPECT = new Set(["box", "weather", "spotify"]);   // must match keep_aspect in physics.py
+const KEEP_ASPECT = new Set(["box", "weather", "spotify", "clock"]);
 
 const widgetMenu = document.getElementById("widgetMenu");
 const focusDim = document.getElementById("focusDim");
@@ -1895,7 +1987,7 @@ function widgetScreenRect(obj) {   // where a widget is drawn on screen (the dis
     const sx = getScaleX(), sy = getScaleY();
     const w = obj.size[0] * sx, h = obj.size[1] * sy;
     const left = (obj.x - obj.size[0] / 2) * sx, top = (obj.y - obj.size[1] / 2) * sy;
-    if (obj.type !== "spotify") return { left, top, width: w, height: h, round: false };
+    if (obj.type !== "spotify" && obj.type !== "clock") return { left, top, width: w, height: h, round: false };
     const d = Math.min(w, h);      // biggest circle that fits in the box
     return { left: left + (w - d) / 2, top: top + (h - d) / 2, width: d, height: d, round: true };
 }

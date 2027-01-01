@@ -5,3 +5,7 @@ __pycache__/
 client/fonts/
 server/spotify_secrets.json
 server/spotify_token.json
+node_modules/
+airboard_watcher_log.txt
+airboard_npm_log.txt
+CLAUDE.local.md

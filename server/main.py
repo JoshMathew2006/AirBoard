@@ -133,6 +133,8 @@ async def handle_message(websocket, data):
             world.add_box(new_id, x, y, window_type="weather", content=dict(DEFAULT_WEATHER_LOCATION), width=270, height=150)
         elif chosen_type == "spotify":
             world.add_box(new_id, x, y, window_type="spotify", width=150, height=205)
+        elif chosen_type == "clock":
+            world.add_box(new_id, x, y, window_type="clock", width=150, height=205)
         else:
             world.add_box(new_id, x, y, window_type=chosen_type, width=120, height=120)
 
